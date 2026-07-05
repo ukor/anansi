@@ -9,7 +9,7 @@ The codebase uses HTTP and RabbitMQ to pass message among themselves.
 As the codebase grows, we catch ourselves doing double write.
 
 Take for example, we want to update an order status and dispatch a notification about the change.
-Currently, we make the database update and then dispatch the message to RabbitMQ which routes the message to the approapte service, if the database update succeeds. 
+Currently, we make the database update and then dispatch the message to RabbitMQ which routes the message to the appropate service, if the database update succeeds. 
 
 This flow introduce a point of failure that may lead to message lost; How you may ask, if the database update is successfull but for any reason the RabbitMQ server is down, the message is lost forever.
 
@@ -22,7 +22,7 @@ The optimal approach is to use the Outbox pattern.
 The outbox approach involves keeping another MongoDB collection `order_notification_stream` that takes the message that should be sent to RabbitMQ.
 The order update and the message will be writen to the database in a database transaction.
 
-To catch the Message, `Anansi` will be listen for any `insert` operation to the `order_notification_stream` using MongoDB change stream; whenever there is a new `insert` ops. Anansi picks it up and route it to the RabbitMQ.
+To catch the Message, `Anansi` will be listen for any `insert` operation to the `order_notification_stream` collection using MongoDB change stream; whenever there is a new `insert` ops. Anansi picks it up and route it to RabbitMQ.
 
 If for any reason, Anansi is down, when anansi comes back online, Anansi checks the if there any message that has not be proccess and picks off from there. No message(s) are lost.
 
@@ -39,4 +39,4 @@ Anansi is the keeper of stories. See [here - britannica](https://www.britannica.
 ---
 ## Architecture Decisions
 
-The decisions that led to some Architecture pattern are documented in the [ARDs Directory](./docs/adrs/)
+The decisions that led to some architecture patterns are documented in the [ARDs Directory](./docs/adrs/)
