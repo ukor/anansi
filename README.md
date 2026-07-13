@@ -2,6 +2,8 @@
 
 A change data capture (CDC) for MongoDB and RabbitMQ (LevinMQ)
 
+[RoadMap and Tasks](./Task.md)
+
 ## Why
 I currently maintain a NodeJS project that uses PNPM to manage a workspace with about 11 services.
 
@@ -33,10 +35,71 @@ We use MongoDB and RabbitMQ in our stack.
 A detailed write up about this project can be found in the [docs/adr/about.md](./docs/adrs/1-about.md)
 
 ---
+
+## Nomenclatures
 The name Anansi (Ananse) comes from the West-Africa (Ghana) folklore. 
-Anansi is the keeper of stories. See [here - britannica](https://www.britannica.com/topic/Ananse) and [here - wikipedia](https://en.wikipedia.org/wiki/Anansi)
+Anansi is the keeper of stories. See [here - Britannica](https://www.britannica.com/topic/Ananse) and [here - Wikipedia](https://en.wikipedia.org/wiki/Anansi)
 
 ---
 ## Architecture Decisions
 
 The decisions that led to some architecture patterns are documented in the [ARDs Directory](./docs/adrs/)
+
+## RoadMap and Task
+I maintian a list of task that help guild me on what is been worked on and what has been accomplished
+
+---
+
+## Running the app
+for dev enviroment
+
+- Start MongoDb with docker. You don't need this if you have MongoDb install locally
+
+```sh
+
+docker compose -f docker-compose.dev.yaml up --build
+
+```
+
+- Run the app
+
+```bash
+
+MONGO_DB_URI=mongodb://root:passwordRoot@localhost:27017/mongo_database?authSource=admin go run cmd/main.go
+
+```
+
+- Stop MongoDB after running
+
+```sh
+
+docker compose -f docker-compose.dev.yaml down`
+```
+
+
+```yaml
+  anansi:
+    container_name: anansi-dev
+    build:
+      context: ./
+      dockerfile: ./Dockerfile.dev
+      args:
+        - APP_NAME=anansi
+    command: go run cmd/main.go
+    environment:
+      - MONGO_NAME=${MONGO_NAME}
+      - MONGO_USER=${MONGO_USER}
+      - MONGO_PASSWORD=${MONGO_PASSWORD}
+      - MONGO_HOST=${MONGO_HOST}
+    ports:
+      - '3012:3012'
+    depends_on:
+      mongodb:
+          condition: service_healthy
+    volumes:
+      - .:/srv
+    restart: unless-stopped
+    networks:
+      - anansi-network
+```
+
