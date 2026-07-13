@@ -4,18 +4,16 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"os"
 	"time"
 
+	"github.com/spf13/viper"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 func ConnectToDatabase() *mongo.Client {
-	// uri := `mongodb://${appConfig.MONGO_USER}:${appConfig.MONGO_PASSWORD}@${appConfig.MONGO_HOST}:27017/${appConfig.MONGO_NAME}?authSource=admin`;
-
-	uri := os.Getenv("MONGO_DB_URI")
+	uri := viper.GetString("MONGO_DB_URI")
 
 	if uri == "" {
 		log.Fatal("Mongo Url is not set")

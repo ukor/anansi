@@ -50,6 +50,12 @@ I maintian a list of task that help guild me on what is been worked on and what 
 
 ---
 
+## Enviromental Variables
+
+For development, `.env` is used to maintain envronmental configuration.
+
+`.env` for Docker set up and `./config/app.env` for app. See the corresponding `.env.example` for the content of this files
+
 ## Running the app
 for dev enviroment
 
@@ -65,7 +71,7 @@ docker compose -f docker-compose.dev.yaml up --build
 
 ```bash
 
-MONGO_DB_URI=mongodb://root:passwordRoot@localhost:27017/mongo_database?authSource=admin go run cmd/main.go
+go run cmd/main.go
 
 ```
 
