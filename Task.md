@@ -10,8 +10,8 @@ This can also be considered as a RoadMap for the project
 
 [] Load configuration, .env or viper
 [x] Setup docker configuration for mongo
-[] Connect to Mongo
-[] Write test case for mongo connection
+[x] Connect to Mongo
+[] Write test case for mongo connection ( use testContainners )
 
 [] Start Anansi
 [] Keep Anansi process running until it is interupted by the user or operating system

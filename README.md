@@ -53,9 +53,28 @@ I maintian a list of task that help guild me on what is been worked on and what 
 ## Running the app
 for dev enviroment
 
-- `docker compose -f docker-compose.dev.yaml up --build`
+- Start MongoDb with docker. You don't need this if you have MongoDb install locally
 
-- `docker compose -f docker-compose.dev.yaml down`
+```sh
+
+docker compose -f docker-compose.dev.yaml up --build
+
+```
+
+- Run the app
+
+```bash
+
+MONGO_DB_URI=mongodb://root:passwordRoot@localhost:27017/mongo_database?authSource=admin go run cmd/main.go
+
+```
+
+- Stop MongoDB after running
+
+```sh
+
+docker compose -f docker-compose.dev.yaml down`
+```
 
 
 ```yaml
@@ -66,7 +85,7 @@ for dev enviroment
       dockerfile: ./Dockerfile.dev
       args:
         - APP_NAME=anansi
-    command: go run main.go
+    command: go run cmd/main.go
     environment:
       - MONGO_NAME=${MONGO_NAME}
       - MONGO_USER=${MONGO_USER}

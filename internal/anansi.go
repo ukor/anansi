@@ -1,9 +1,29 @@
+// Package internal
 package internal
 
-import "context"
+import (
+	"context"
+	"fmt"
+	"log"
 
-func run() {
-	database := ConnectToDatabase()
+	"go.mongodb.org/mongo-driver/v2/bson"
+)
 
-	database.Collection("order_outbox_stream").Watch(context.TODO())
+func App() {
+	databaseClient := ConnectToDatabase()
+
+	defer func() {
+		if err := databaseClient.Disconnect(context.TODO()); err != nil {
+			panic(err)
+		}
+	}()
+
+	database := databaseClient.Database("anansi_database")
+
+	result, err := database.Collection("ananse_col").InsertOne(context.TODO(), bson.D{{Key: "name", Value: "anansi"}, {Key: "command", Value: "test InsertOne"}})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(result)
 }
