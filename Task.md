@@ -8,7 +8,7 @@ This can also be considered as a RoadMap for the project
 
 ## Tasks 
 
-[] Load configuration, .env or viper 
+[x] Load configuration, .env and viper 
 
 [x] Setup docker configuration for mongo 
 
