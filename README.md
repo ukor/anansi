@@ -1,8 +1,7 @@
 # anansi
 
-A change data capture (CDC) for MongoDB and RabbitMQ (LevinMQ)
+A change data capture (CDC) for MongoDB and RabbitMQ (LavinMQ)
 
-[RoadMap and Tasks](./Task.md)
 
 ## Why
 I currently maintain a NodeJS project that uses PNPM to manage a workspace with about 11 services.
@@ -34,21 +33,20 @@ We use MongoDB and RabbitMQ in our stack.
 
 A detailed write up about this project can be found in the [docs/adr/about.md](./docs/adrs/1-about.md)
 
----
 
 ## Nomenclatures
 The name Anansi (Ananse) comes from the West-Africa (Ghana) folklore. 
 Anansi is the keeper of stories. See [here - Britannica](https://www.britannica.com/topic/Ananse) and [here - Wikipedia](https://en.wikipedia.org/wiki/Anansi)
 
----
+
 ## Architecture Decisions
 
 The decisions that led to some architecture patterns are documented in the [ARDs Directory](./docs/adrs/)
 
 ## RoadMap and Task
 I maintian a list of task that help guild me on what is been worked on and what has been accomplished
+[RoadMap and Tasks](./Task.md)
 
----
 
 ## Enviromental Variables
 
