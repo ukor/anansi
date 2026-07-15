@@ -43,6 +43,9 @@ Anansi is the keeper of stories. See [here - Britannica](https://www.britannica.
 
 The decisions that led to some architecture patterns are documented in the [ARDs Directory](./docs/adrs/)
 
+## Lessons and Gotchas 
+The lessons I learnt and the gotchas I encoutered are documented in the [./docs/lessons/ directory]("./docs/lessons")
+
 ## RoadMap and Task
 I maintian a list of task that help guild me on what is been worked on and what has been accomplished
 [RoadMap and Tasks](./Task.md)
