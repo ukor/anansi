@@ -1,12 +1,12 @@
 services:
   
-  # start the mongodb service as container
-  mongodb:
+  mongodb1:
     image: mongo:8
-    container_name: mongo-server
+    container_name: mongo-server-1
     restart: unless-stopped
     ports:
       - '27017:27017'
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.runCommand('ping')"]
       interval: 15s
@@ -15,14 +15,81 @@ services:
     networks:
       - anansi-network
     volumes:
-      - mongo_data:/data/db
-    environment:
-      - MONGO_INITDB_DATABASE=admin
-      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD}
+      - mongodb1_data:/data/db
+    # environment:
+      # - MONGO_INITDB_DATABASE=admin
+      # - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
+      # - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD}
+
+  mongodb2:
+    image: mongo:8
+    container_name: mongo-server-2
+    ports:
+      - "27018:27017"
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand('ping')"]
+      interval: 15s
+      timeout: 7s
+      retries: 5
+    volumes:
+      - mongodb2_data:/data/db
+    networks:
+      - anansi-network
+
+  mongodb3:
+    image: mongo:8
+    container_name: mongo-server-3
+    ports:
+      - "27019:27017"
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand('ping')"]
+      interval: 15s
+      timeout: 7s
+      retries: 5
+    volumes:
+      - mongodb3_data:/data/db
+    networks:
+      - anansi-network
+
+  mongo-init:
+    image: mongo:8
+    container_name: mongo-init
+    restart: "no"
+    depends_on:
+      mongodb1:
+        condition: service_healthy
+      mongodb2:
+        condition: service_healthy
+      mongodb3:
+        condition: service_healthy
+    networks:
+      - anansi-network
+    # Use a command block to check if the replica set is already initialized
+    command: >
+      mongosh --host mongodb1:27017 --eval 
+      '
+      try {
+        rs.status();
+        console.log("Replica set already initialized.");
+      } catch (e) {
+        console.log("Initializing replica set...");
+        rs.initiate({
+          _id: "rs0",
+          members: [
+            { _id: 0, host: "mongodb1:27017", priority: 2 },
+            { _id: 1, host: "mongodb2:27017", priority: 1 },
+            { _id: 2, host: "mongodb3:27017", priority: 1 }
+          ]
+        });
+      }
+      '
 
 networks:
   anansi-network:
 
 volumes:
-  mongo_data:
+  mongodb1_data:
+  mongodb2_data:
+  mongodb3_data:
