@@ -3,6 +3,7 @@ module github.com/ukor/anansi
 go 1.26.4
 
 require (
+	github.com/rabbitmq/amqp091-go v1.12.0
 	github.com/spf13/viper v1.21.0
 	go.mongodb.org/mongo-driver/v2 v2.7.0
 )

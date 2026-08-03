@@ -8,12 +8,44 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
+	amqp "github.com/rabbitmq/amqp091-go"
+	"github.com/spf13/viper"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 )
+
+type CloudEvent struct {
+	ID              string      `json:"id"`
+	Source          string      `json:"source"`
+	SpecVersion     string      `json:"specVersion"`
+	Type            string      `json:"type"`
+	Subject         string      `json:"subject,omitempty"`
+	Time            int64       `json:"time,omitempty"`
+	DataContentType string      `json:"datacontenttype,omitempty"`
+	DataSchema      string      `json:"dataschema,omitempty"`
+	Data            interface{} `json:"data"`
+}
+type Postage struct {
+	ID           bson.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	ExchangeName string        `json:"exchangeName"`
+	RoutingKey   string        `json:"routingKey"`
+	Status       string        `json:"status"`
+	AddedAt      time.Time     `bson:"addedAt" json:"addedAt"`
+	UpdatedAt    time.Time     `bson:"updatedAt" json:"updatedAt"`
+	ProcessedAt  time.Time     `bson:"processedAt" json:"processedAt"`
+	Event        CloudEvent
+}
+
+type ChangeEvent struct {
+	ID            any     `bson:"_id"`
+	OperationType string  `bson:"operationType"`
+	FullDocument  Postage `bson:"fullDocument"`
+	DocumentKey   any     `bson:"documentKey"`
+}
 
 func App() {
 	databaseClient := ConnectToDatabase()
@@ -34,22 +66,51 @@ func App() {
 		log.Panicf("Error from change stream watch %v \n\n", err)
 	}
 
+	amqpURI := viper.GetString("AMQP_URI")
+	if amqpURI == "" {
+		log.Fatal("AMQP URI is not set")
+	}
+	amqpConnection, err := amqp.Dial(amqpURI)
+	if err != nil {
+		log.Panicf("AMQP connection error %v \n\n", err)
+	}
+	defer amqpConnection.Close()
+
+	mqChannel, err := amqpConnection.Channel()
+	if err != nil {
+		log.Panicf("AMQP channel error %v \n\n", err)
+	}
+	defer mqChannel.Close()
+
 	go func() {
 		defer changeStream.Close(context.TODO())
 
 		for changeStream.Next(context.TODO()) {
 			fmt.Println(changeStream.Current)
-			var event bson.M
+			var event ChangeEvent
 			if err := changeStream.Decode(&event); err != nil {
 				panic(err)
 			}
 
-			output, err := json.MarshalIndent(event["fullDocument"], "", "  ")
+			// FullDocument will always be available as long as the operation is an insert ops
+			// Since Anansi always listen for insert operations to the outbox collection, this is SAFE
+			postage := event.FullDocument
+
+			output, err := json.MarshalIndent(postage, "", "  ")
 			if err != nil {
 				log.Panicf("Error from JSON MarshalIndent -: %v \n\n", err)
 			}
 
 			fmt.Printf("\n output is => \n %s\n", output)
+
+			payload, err := json.Marshal(postage.Event.Data)
+			if err != nil {
+				log.Panicf("Error from JSON Marshal postage message -: %v \n\n", err)
+			}
+			mqChannel.PublishWithContext(context.TODO(), postage.ExchangeName, postage.RoutingKey, false, false, amqp.Publishing{
+				ContentType: postage.Event.DataContentType,
+				Body:        payload,
+			})
 		}
 		if err := changeStream.Err(); err != nil {
 			log.Panicf("Error from changeStream.Err \n %v \n", err)
@@ -58,7 +119,40 @@ func App() {
 
 	for i := range 10 {
 
-		result, err := col.InsertOne(context.TODO(), bson.D{{Key: "name", Value: "anansi"}, {Key: "command", Value: fmt.Sprintf("%s %d", "test InsertOne", i)}, {Key: "counter", Value: int64(i) + time.Now().UnixMilli()}})
+		now := time.Now()
+
+		event := CloudEvent{
+			ID:              strconv.Itoa(i),
+			Source:          "ng.com.ukor.anansi.simulation",
+			SpecVersion:     "1.0",
+			Type:            "ng.com.ukor.test_anansis",
+			Subject:         "test.simulation",
+			Time:            now.Unix(),
+			DataContentType: "application/json",
+			DataSchema:      "",
+			Data: struct {
+				Name    string `json:"name"`
+				Command string `json:"command"`
+				Counter int64  `json:"counter"`
+			}{
+				Name:    "anansi",
+				Command: fmt.Sprintf("%s %d", "test InsertOne", i),
+				Counter: int64(i) + time.Now().UnixMilli(),
+			},
+		}
+
+		document := Postage{
+			ID:           bson.ObjectID{},
+			ExchangeName: "",
+			RoutingKey:   "",
+			Status:       "pending",
+			AddedAt:      now,
+			UpdatedAt:    now,
+			ProcessedAt:  now,
+			Event:        event,
+		}
+
+		result, err := col.InsertOne(context.TODO(), document)
 		if err != nil {
 			log.Panicf("Error from InsertOne, \n %v \n", err)
 		}

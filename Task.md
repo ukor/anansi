@@ -22,6 +22,8 @@ This can also be considered as a RoadMap for the project
 
 [x] Keep Anansi process running until it is interupted by the user or operating system 
 
+[ x ] Setup RabbitMQ
+
 [] Setup Docker for Anansi
 
 [] Listen for Mongo stream 
