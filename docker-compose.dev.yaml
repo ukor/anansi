@@ -85,6 +85,25 @@ services:
         });
       }
       '
+  rabbitmq:
+    image: rabbitmq:4.2.4-management-alpine
+    container_name: rabbitmq
+    restart: unless-stopped
+    ports:
+      - '5672:5672'   # RabbitMQ Port
+      - '15672:15672' # Management UI Port
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBIT_MQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBIT_MQ_PASSWORD}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - anansi-network
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
 
 networks:
   anansi-network:
@@ -93,3 +112,4 @@ volumes:
   mongodb1_data:
   mongodb2_data:
   mongodb3_data:
+  rabbitmq_data:
